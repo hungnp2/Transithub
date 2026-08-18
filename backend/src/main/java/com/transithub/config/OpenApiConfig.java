@@ -14,14 +14,14 @@ public class OpenApiConfig {
     public OpenAPI transitHubOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("TransitHub API Documentation")
-                        .description("RESTful API Documentation for TransitHub Intercity Transport Aggregator & Booking System")
+                        .title("Hệ thống API TransitHub - Nền Tảng Đặt Vé & Thu Thập Chuyến Xe Liên Tỉnh")
+                        .description("Tài liệu RESTful API chính thức cho hệ thống TransitHub: Thu thập dữ liệu chuyến xe, Tìm kiếm chuyến xe thông minh, Giữ ghế thời gian thực và Đặt vé trực tuyến.")
                         .version("1.0.0")
                         .contact(new Contact()
-                                .name("TransitHub Team")
-                                .email("support@transithub.com"))
+                                .name("Đội ngũ Kỹ thuật TransitHub")
+                                .email("support@transithub.vn"))
                         .license(new License()
-                                .name("Apache 2.0")
-                                .url("https://www.apache.org/licenses/LICENSE-2.0")));
+                                .name("Bản quyền TransitHub 2.0")
+                                .url("https://transithub.vn")));
     }
 }

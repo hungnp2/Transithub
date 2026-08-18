@@ -10,7 +10,7 @@ import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "external_trip", uniqueConstraints = {
-    @UniqueConstraint(name = "UQ_external_trip_source_trip_id", columnNames = {"source_id", "source_trip_id"})
+    @UniqueConstraint(name = "UQ_external_trip_source_trip_id", columnNames = {"source_code", "source_trip_id"})
 })
 @Getter
 @Setter
@@ -24,17 +24,20 @@ public class ExternalTrip {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "source_id", nullable = false)
+    @JoinColumn(name = "source_code", referencedColumnName = "code", nullable = false)
     private DataSource source;
 
     @Column(name = "source_trip_id", nullable = false, length = 200)
     private String sourceTripId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "normalized_trip_id")
+    @JoinColumn(name = "normalized_trip_id", referencedColumnName = "trip_id")
     private Trip normalizedTrip;
 
-    @Column(name = "raw_payload", columnDefinition = "NVARCHAR(MAX)")
+    @Column(name = "raw_price", precision = 18, scale = 2)
+    private java.math.BigDecimal rawPrice;
+
+    @Column(name = "raw_payload", columnDefinition = "LONGTEXT")
     private String rawPayload;
 
     @CreationTimestamp

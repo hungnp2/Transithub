@@ -5,9 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "booking_seat", uniqueConstraints = {
-    @UniqueConstraint(name = "UQ_booking_seat", columnNames = {"booking_id", "seat_id"})
-})
+@Table(name = "booking_seat")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -15,15 +13,16 @@ import lombok.*;
 @Builder
 public class BookingSeat {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @EmbeddedId
+    private BookingSeatId id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @MapsId("bookingId")
     @JoinColumn(name = "booking_id", nullable = false)
     private Booking booking;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @MapsId("seatId")
     @JoinColumn(name = "seat_id", nullable = false)
     private Seat seat;
 }

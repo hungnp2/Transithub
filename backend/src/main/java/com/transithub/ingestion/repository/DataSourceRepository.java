@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface DataSourceRepository extends JpaRepository<DataSource, Long> {
     Optional<DataSource> findByCode(String code);
+    java.util.List<DataSource> findByStatus(String status);
 }

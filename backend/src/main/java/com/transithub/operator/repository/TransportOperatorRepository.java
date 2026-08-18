@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface TransportOperatorRepository extends JpaRepository<TransportOperator, Long> {
     Optional<TransportOperator> findByNameIgnoreCase(String name);
+    Optional<TransportOperator> findByOperatorCode(String operatorCode);
 }

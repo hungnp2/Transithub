@@ -10,4 +10,5 @@ import java.util.Optional;
 @Repository
 public interface ExternalTripRepository extends JpaRepository<ExternalTrip, Long> {
     Optional<ExternalTrip> findBySourceAndSourceTripId(DataSource source, String sourceTripId);
+    Optional<ExternalTrip> findBySourceCodeAndSourceTripId(String sourceCode, String sourceTripId);
 }

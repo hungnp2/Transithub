@@ -23,11 +23,11 @@ public class TripPriceHistory {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "trip_id", nullable = false)
+    @JoinColumn(name = "trip_id", referencedColumnName = "trip_id", nullable = false)
     private Trip trip;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "source_id")
+    @JoinColumn(name = "source_code", referencedColumnName = "code")
     private DataSource source;
 
     @Column(nullable = false, precision = 18, scale = 2)
