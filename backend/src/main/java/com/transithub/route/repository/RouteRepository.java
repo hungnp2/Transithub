@@ -10,4 +10,5 @@ import java.util.Optional;
 @Repository
 public interface RouteRepository extends JpaRepository<Route, Long> {
     Optional<Route> findByOriginLocationAndDestinationLocation(Location origin, Location destination);
+    Optional<Route> findByOriginLocationCodeAndDestinationLocationCode(String originCode, String destinationCode);
 }

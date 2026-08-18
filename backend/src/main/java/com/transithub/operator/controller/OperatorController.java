@@ -13,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/operators")
-@Tag(name = "Operator API", description = "Endpoints for transport operators (FUTA, Thành Bưởi, Hoàng Long...)")
+@Tag(name = "2. API Quản lý Nhà Xe & Đối Tác Vận Tải", description = "Các API truy vấn thông tin đối tác các hãng xe (Phương Trang FUTA, Thành Bưởi, Hoàng Long, Kumho Samco...)")
 public class OperatorController {
 
     private final TransportOperatorRepository transportOperatorRepository;
@@ -23,7 +23,7 @@ public class OperatorController {
     }
 
     @GetMapping
-    @Operation(summary = "Get all transport operators", description = "Retrieve list of registered bus/train operators in Vietnam")
+    @Operation(summary = "Lấy tất cả danh sách nhà xe đối tác", description = "Trả về danh sách các hãng xe khách liên tỉnh đang đối tác với hệ thống")
     public ResponseEntity<List<TransportOperator>> getAllOperators() {
         return ResponseEntity.ok(transportOperatorRepository.findAll());
     }

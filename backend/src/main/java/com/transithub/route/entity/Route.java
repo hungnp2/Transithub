@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name = "route", uniqueConstraints = {
-    @UniqueConstraint(name = "UQ_route_origin_destination", columnNames = {"origin_location_id", "destination_location_id"})
+    @UniqueConstraint(name = "UQ_route_origin_destination", columnNames = {"origin_location_code", "destination_location_code"})
 })
 @Getter
 @Setter
@@ -21,12 +21,12 @@ public class Route {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "origin_location_id", nullable = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "origin_location_code", referencedColumnName = "code", nullable = false)
     private Location originLocation;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "destination_location_id", nullable = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "destination_location_code", referencedColumnName = "code", nullable = false)
     private Location destinationLocation;
 
     @Column(name = "distance_km", precision = 10, scale = 2)

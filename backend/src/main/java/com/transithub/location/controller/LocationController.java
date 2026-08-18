@@ -12,7 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/locations")
-@Tag(name = "Location API", description = "Endpoints for retrieving and searching Vietnam transport locations & aliases")
+@Tag(name = "1. API Quản lý Địa Điểm & Tỉnh Thành", description = "Các API tra cứu 63 tỉnh thành Việt Nam và tìm kiếm theo biệt danh/tên gọi thông minh")
 public class LocationController {
 
     private final LocationService locationService;
@@ -22,23 +22,23 @@ public class LocationController {
     }
 
     @GetMapping
-    @Operation(summary = "Get all locations", description = "Retrieves all 63 Vietnam provinces and major transport hubs")
+    @Operation(summary = "Lấy tất cả danh sách địa điểm", description = "Trả về danh sách 63 tỉnh thành và các điểm giao thông chính ở Việt Nam")
     public ResponseEntity<List<LocationResponse>> getAllLocations() {
         return ResponseEntity.ok(locationService.getAllLocations());
     }
 
     @GetMapping("/search")
-    @Operation(summary = "Search locations", description = "Search locations by query string matching name, province, code, or alias (e.g. Sài Gòn, TPHCM, Mũi Né...)")
+    @Operation(summary = "Tìm kiếm địa điểm thông minh", description = "Tìm kiếm theo từ khóa biệt danh/tên dân dã (VD: 'Sài Gòn', 'TPHCM', 'Mũi Né', 'Phong Nha', 'Đất Cảng', 'Bãi Cháy'...)")
     public ResponseEntity<List<LocationResponse>> searchLocations(
-            @Parameter(description = "Search keyword (e.g. 'Sài Gòn', 'tphcm', 'Sapa', 'Đà Lạt')")
+            @Parameter(description = "Từ khóa tìm kiếm (VD: 'Sài Gòn', 'Đà Lạt', 'Sapa')")
             @RequestParam(name = "q", required = false) String query) {
         return ResponseEntity.ok(locationService.searchLocations(query));
     }
 
     @GetMapping("/{code}")
-    @Operation(summary = "Get location by code", description = "Retrieve a single location detail by 3-letter code (e.g. SGN, HAN, DLT)")
+    @Operation(summary = "Lấy chi tiết địa điểm theo mã ISO", description = "Truy vấn địa điểm bằng mã 3 ký tự (VD: SGN, HAN, DLT, DAD)")
     public ResponseEntity<LocationResponse> getLocationByCode(
-            @Parameter(description = "3-letter location code", example = "SGN")
+            @Parameter(description = "Mã địa điểm 3 ký tự", example = "SGN")
             @PathVariable("code") String code) {
         return ResponseEntity.ok(locationService.getLocationByCode(code));
     }

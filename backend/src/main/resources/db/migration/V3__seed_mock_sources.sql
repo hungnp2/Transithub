@@ -1,14 +1,13 @@
--- Migration V3: Seed Transport Operators and Data Sources
+-- Migration V3: Seed Core Transport Operator & Data Sources
 
--- Transport Operators
-INSERT INTO transport_operator (name, phone, rating) VALUES 
-('Phương Trang (FUTA Bus Lines)', '1900 6067', 4.70),
-('Thành Bưởi Limousine', '1900 6079', 4.50),
-('Hoàng Long Bus', '0225 3920920', 4.30),
-('Kumho Samco Buslines', '028 35112112', 4.60);
+-- 1. Default Core Transport Operator
+INSERT INTO transport_operator (operator_code, name, phone, rating) VALUES 
+('FUTA', 'Phương Trang (FUTA Bus Lines)', '1900 6067', 4.70);
 
--- Data Sources
+-- 2. Official Travel Aggregators & Direct Bus Line Data Sources
 INSERT INTO data_source (code, name, source_type, base_url, status) VALUES 
-('MOCK_PROVIDER_A', 'Mock Provider A (Rest API JSON)', 'MOCK', 'http://localhost:8080/api/mock/provider-a', 'ACTIVE'),
-('MOCK_PROVIDER_B', 'Mock Provider B (HTML Scraper)', 'HTML', 'http://localhost:8080/api/mock/provider-b', 'ACTIVE'),
-('GTFS_PUBLIC_FEED', 'Public Transit GTFS Feed', 'FILE', 'https://data.transithub.internal/gtfs.zip', 'ACTIVE');
+('VEXERE', 'VeXeRe.com Official Web Scraper', 'HTML_SCRAPER', 'https://vexere.com/', 'ACTIVE'),
+('REDBUS', 'RedBus.vn Official Web Scraper', 'HTML_SCRAPER', 'https://www.redbus.vn/', 'ACTIVE'),
+('FUTABUS', 'FUTA Bus Lines Official Portal (futabus.vn)', 'HTML_SCRAPER', 'https://futabus.vn/', 'ACTIVE'),
+('PROVIDER_A', 'Provider A JSON REST API Partner', 'JSON_API', 'http://localhost:8080/api/v1/mock/provider-a/trips', 'ACTIVE'),
+('PROVIDER_B', 'Provider B HTML Web Scraper Partner', 'HTML_SCRAPER', 'http://localhost:8080/api/v1/mock/provider-b/trips-page', 'ACTIVE');

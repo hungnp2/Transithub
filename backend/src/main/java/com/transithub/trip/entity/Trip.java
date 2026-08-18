@@ -12,8 +12,9 @@ import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "trip", indexes = {
+    @Index(name = "IX_trip_id", columnList = "trip_id"),
     @Index(name = "IX_trip_route_departure", columnList = "route_id, departure_time"),
-    @Index(name = "IX_trip_operator_departure", columnList = "operator_id, departure_time")
+    @Index(name = "IX_trip_operator_departure", columnList = "operator_code, departure_time")
 })
 @Getter
 @Setter
@@ -26,12 +27,15 @@ public class Trip {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @Column(name = "trip_id", nullable = false, unique = true, length = 100)
+    private String tripId;
+
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "route_id", nullable = false)
     private Route route;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "operator_id", nullable = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "operator_code", referencedColumnName = "operator_code", nullable = false)
     private TransportOperator operator;
 
     @Column(name = "departure_time", nullable = false)
@@ -40,9 +44,9 @@ public class Trip {
     @Column(name = "arrival_time", nullable = false)
     private OffsetDateTime arrivalTime;
 
-    @Column(name = "vehicle_type", nullable = false, length = 30)
-    @Builder.Default
-    private String vehicleType = "SLEEPER"; // SEATER, SLEEPER, LIMOUSINE
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "vehicle_type_code", referencedColumnName = "code", nullable = false)
+    private VehicleType vehicleType;
 
     @Column(name = "total_seats", nullable = false)
     @Builder.Default

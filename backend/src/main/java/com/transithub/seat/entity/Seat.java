@@ -20,7 +20,7 @@ public class Seat {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "trip_id", nullable = false)
+    @JoinColumn(name = "trip_id", referencedColumnName = "trip_id", nullable = false)
     private Trip trip;
 
     @Column(name = "seat_code", nullable = false, length = 20)
