@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface TripOfferRepository extends JpaRepository<TripOffer, Long> {
     Optional<TripOffer> findBySourceCodeAndSourceTripId(String sourceCode, String sourceTripId);
     List<TripOffer> findByTripTripId(String tripId);
+    List<TripOffer> findByTripId(Long tripId);
 }

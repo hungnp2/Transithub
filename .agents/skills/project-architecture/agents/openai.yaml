@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Architecture"
+  short_description: "TransitHub repository architecture guidance"
+  default_prompt: "Use project architecture conventions for TransitHub changes."

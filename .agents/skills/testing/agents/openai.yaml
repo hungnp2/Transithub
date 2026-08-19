@@ -1,0 +1,4 @@
+interface:
+  display_name: "Testing"
+  short_description: "TransitHub backend and crawler testing conventions"
+  default_prompt: "Use TransitHub testing conventions for new changes."

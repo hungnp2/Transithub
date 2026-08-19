@@ -12,4 +12,5 @@ import java.util.Optional;
 public interface SeatRepository extends JpaRepository<Seat, Long> {
     List<Seat> findByTrip(Trip trip);
     Optional<Seat> findByTripAndSeatCode(Trip trip, String seatCode);
+    long countByTripIdAndStatus(Long tripId, String status);
 }
