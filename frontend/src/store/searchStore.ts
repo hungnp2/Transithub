@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { getTicketType } from "../data/ticketTypes";
 
 type SearchFields = {
   origin: string;
@@ -40,26 +39,27 @@ export const useSearchStore = create<SearchState>((set) => ({
   maxPrice: 750000,
   selectedTripId: null,
   selectedTicketTypeId: "standard",
-  selectedSeats: ["A02", "A03"],
+  selectedSeats: ["A1", "A2"],
   paymentOpen: false,
   setField: (field, value) => set({ [field]: value } as Partial<SearchFields>),
   selectTrip: (tripId) =>
-    set((state) => ({
+    set(() => ({
       selectedTripId: tripId,
-      selectedSeats: getTicketType(state.selectedTicketTypeId).defaultSeats.slice(0, state.seatCount),
+      selectedSeats: ["A1", "A2"],
       paymentOpen: false
     })),
   selectTicketType: (ticketTypeId) =>
-    set((state) => ({
+    set(() => ({
       selectedTicketTypeId: ticketTypeId,
-      selectedSeats: getTicketType(ticketTypeId).defaultSeats.slice(0, state.seatCount),
+      selectedSeats: ["A1", "A2"],
       paymentOpen: false
     })),
   toggleSeat: (seatCode) =>
     set((state) => {
-      const selectedSeats = state.selectedSeats.includes(seatCode)
+      const isAlreadySelected = state.selectedSeats.includes(seatCode);
+      const selectedSeats = isAlreadySelected
         ? state.selectedSeats.filter((seat) => seat !== seatCode)
-        : [...state.selectedSeats, seatCode].slice(0, state.seatCount);
+        : [...state.selectedSeats, seatCode];
 
       return { selectedSeats };
     }),

@@ -1,5 +1,4 @@
 import { CreditCard, Luggage, Star, UserRound } from "lucide-react";
-import { getTicketType, getTicketUnitPrice } from "../data/ticketTypes";
 import { formatCurrency } from "../lib/format";
 import { useSearchStore } from "../store/searchStore";
 import type { TripResponse } from "../types";
@@ -9,9 +8,8 @@ type CheckoutPanelProps = {
 };
 
 export function CheckoutPanel({ trip }: CheckoutPanelProps) {
-  const { selectedSeats, selectedTicketTypeId, openPayment } = useSearchStore();
-  const ticketType = getTicketType(selectedTicketTypeId);
-  const unitPrice = getTicketUnitPrice(trip?.basePrice, selectedTicketTypeId);
+  const { selectedSeats, openPayment } = useSearchStore();
+  const unitPrice = trip ? Number(trip.basePrice) : 300000;
   const total = unitPrice * selectedSeats.length;
 
   return (
@@ -32,37 +30,37 @@ export function CheckoutPanel({ trip }: CheckoutPanelProps) {
 
       <div className="fare-lines">
         <div>
-          <span>Loại vé</span>
-          <strong>{ticketType.name}</strong>
+          <span>Nhà xe</span>
+          <strong>{trip?.operatorName ?? "Phương Trang"}</strong>
+        </div>
+        <div>
+          <span>Loại xe</span>
+          <strong>{trip?.vehicleTypeName ?? "Xe Limousine VIP"}</strong>
         </div>
         <div>
           <span>Đơn giá</span>
           <strong>{formatCurrency(unitPrice)}</strong>
         </div>
         <div>
-          <span>Ghế</span>
+          <span>Ghế chọn ({selectedSeats.length})</span>
           <strong>{selectedSeats.join(", ") || "Chưa chọn"}</strong>
         </div>
         <div>
           <span>Hành lý</span>
           <strong>
             <Luggage size={15} />
-            20kg
+            20kg hành lý xách tay
           </strong>
-        </div>
-        <div>
-          <span>Sandbox</span>
-          <strong>VNPay</strong>
         </div>
       </div>
 
       <div className="total-row">
-        <span>Tổng</span>
+        <span>Tổng cộng</span>
         <strong>{formatCurrency(total)}</strong>
       </div>
 
       <button className="pay-button" disabled={!trip || selectedSeats.length === 0} onClick={openPayment}>
-        Tiếp tục thanh toán
+        Tiếp tục giữ chỗ & thanh toán
       </button>
 
       <div className="review-block">
@@ -77,7 +75,7 @@ export function CheckoutPanel({ trip }: CheckoutPanelProps) {
             <Star size={13} fill="currentColor" />
           </em>
         </div>
-        <p>Xe đúng giờ, ghế êm, tài xế chạy cẩn thận. Sẽ đặt lại lần sau.</p>
+        <p>Xe đúng giờ, ghế êm, tài xế chạy cẩn thận. Đặt vé trực tiếp rất tiện lợi.</p>
       </div>
     </aside>
   );
