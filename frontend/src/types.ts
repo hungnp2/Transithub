@@ -48,6 +48,90 @@ export type TripResponse = {
   stopPoints: StopPointResponse[];
 };
 
+export type TripOffer = {
+  sourceCode: string;
+  sourceName: string;
+  sourceTripId: string;
+  price: number;
+  bookingUrl: string;
+  isBestPrice: boolean;
+};
+
+export type SearchTripItem = {
+  tripId: string;
+  operatorCode: string;
+  operatorName: string;
+  operatorRating: number;
+  originLocationCode: string;
+  originLocationName: String;
+  destinationLocationCode: string;
+  destinationLocationName: string;
+  departureTime: string;
+  arrivalTime: string;
+  basePrice: number;
+  minOfferPrice: number;
+  vehicleTypeCode: string;
+  vehicleTypeName: string;
+  totalSeats: number;
+  availableSeats: number;
+  recommendationScore: number;
+  offers: TripOffer[];
+  stopPoints: StopPointResponse[];
+};
+
+export type SearchTripResponse = {
+  totalElements: number;
+  totalPages: number;
+  currentPage: number;
+  pageSize: number;
+  originLocationInfo: string;
+  destinationLocationInfo: string;
+  content: SearchTripItem[];
+};
+
+export type SeatResponse = {
+  id: number;
+  seatCode: string;
+  status: "AVAILABLE" | "HELD" | "BOOKED" | string;
+  version: number;
+};
+
+export type SeatHoldRequest = {
+  tripId: string;
+  seatCodes: string[];
+  sessionId?: string;
+};
+
+export type SeatHoldResponse = {
+  holdToken: string;
+  tripId: string;
+  heldSeatCodes: string[];
+  expiresAt: string;
+  totalAmount: number;
+};
+
+export type CreateBookingRequest = {
+  tripId: string;
+  holdToken: string;
+  passengerName: string;
+  passengerPhone: string;
+  passengerEmail: string;
+};
+
+export type BookingResponse = {
+  id: number;
+  bookingCode: string;
+  tripId: string;
+  operatorName: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  bookedSeats: string[];
+  totalAmount: number;
+  status: string;
+  createdAt: string;
+};
+
 export type SeatState = "available" | "held" | "booked" | "selected";
 
 export type TicketType = {
