@@ -1,0 +1,4 @@
+interface:
+  display_name: "Database"
+  short_description: "TransitHub MySQL and Flyway conventions"
+  default_prompt: "Use TransitHub database and Flyway migration conventions."

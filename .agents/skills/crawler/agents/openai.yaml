@@ -1,0 +1,4 @@
+interface:
+  display_name: "Crawler"
+  short_description: "TransitHub ingestion and crawler conventions"
+  default_prompt: "Use TransitHub crawler and ingestion conventions."

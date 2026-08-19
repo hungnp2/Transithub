@@ -34,3 +34,8 @@ __pycache__/
 *.pyc
 venv/
 .venv/
+
+# Documentation & Implementation Plans
+docs/
+implementation_plan.md
+walkthrough.md

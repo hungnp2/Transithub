@@ -1,0 +1,4 @@
+interface:
+  display_name: "Backend"
+  short_description: "TransitHub Spring Boot backend conventions"
+  default_prompt: "Use TransitHub backend conventions for Java and REST changes."

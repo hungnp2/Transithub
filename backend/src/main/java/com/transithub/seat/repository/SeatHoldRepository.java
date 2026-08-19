@@ -9,5 +9,6 @@ import java.util.List;
 
 @Repository
 public interface SeatHoldRepository extends JpaRepository<SeatHold, Long> {
-    List<SeatHold> findByStatusAndExpiresAtBefore(String status, OffsetDateTime now);
+    List<SeatHold> findBySessionIdAndStatus(String sessionId, String status);
+    List<SeatHold> findByStatusAndExpiresAtBefore(String status, OffsetDateTime cutoffTime);
 }
