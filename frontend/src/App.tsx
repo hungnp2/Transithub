@@ -40,8 +40,13 @@ export default function App() {
       .sort((a, b) => Number(a.basePrice) - Number(b.basePrice));
   }, [search.destination, search.maxPrice, search.operator, search.origin, search.vehicleType, trips]);
 
-  const selectedTrip =
-    filteredTrips.find((trip) => trip.tripId === search.selectedTripId) ?? filteredTrips[0];
+  const selectedTrip = useMemo(() => {
+    if (search.selectedTripId) {
+      const found = trips.find((t) => (t.tripId && t.tripId === search.selectedTripId) || String(t.id) === search.selectedTripId);
+      if (found) return found;
+    }
+    return filteredTrips[0] ?? trips[0];
+  }, [trips, filteredTrips, search.selectedTripId]);
   const selectedUnitPrice = getTicketUnitPrice(selectedTrip?.basePrice, search.selectedTicketTypeId);
   const selectedTotal = selectedUnitPrice * search.selectedSeats.length;
   const heroTone = getHeroTone(now.getHours());
@@ -203,7 +208,7 @@ export default function App() {
                 {filteredTrips.length ? (
                   paginatedTrips.map((trip, index) => (
                     <TripCard
-                      key={trip.tripId}
+                      key={trip.tripId || String(trip.id)}
                       trip={trip}
                       index={(currentPage - 1) * PAGE_SIZE + index}
                       operator={operators.find((item) => item.operatorCode === trip.operatorCode)}

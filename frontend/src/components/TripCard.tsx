@@ -11,7 +11,8 @@ type TripCardProps = {
 
 export function TripCard({ trip, operator, index }: TripCardProps) {
   const { selectedTripId, selectTrip } = useSearchStore();
-  const selected = selectedTripId === trip.tripId;
+  const tripKey = trip.tripId || String(trip.id);
+  const selected = selectedTripId === tripKey;
   const pickup = trip.stopPoints.find((point) => point.stopType === "PICKUP");
   const score = Math.max(91 - index * 4, 78);
   const availableSeats = Math.max((trip.totalSeats ?? 36) - 11 - index * 3, 2);
@@ -82,9 +83,9 @@ export function TripCard({ trip, operator, index }: TripCardProps) {
       <div className="ticket-side">
         <strong>{formatCurrency(trip.basePrice)}</strong>
         <span>mỗi ghế</span>
-        <button onClick={() => selectTrip(trip.tripId)}>
+        <button onClick={() => selectTrip(tripKey)}>
           <Ticket size={16} />
-          Chọn ghế
+          {selected ? "Đang chọn" : "Chọn ghế"}
         </button>
         <small>
           <Bell size={12} />

@@ -39,21 +39,21 @@ export const useSearchStore = create<SearchState>((set) => ({
   maxPrice: 750000,
   selectedTripId: null,
   selectedTicketTypeId: "standard",
-  selectedSeats: ["A1", "A2"],
+  selectedSeats: [], // NO seats auto-selected by default! User must click to pick seats.
   paymentOpen: false,
   setField: (field, value) => set({ [field]: value } as Partial<SearchFields>),
   selectTrip: (tripId) =>
-    set(() => ({
+    set({
       selectedTripId: tripId,
-      selectedSeats: ["A1", "A2"],
+      selectedSeats: [], // Reset selected seats when switching trips
       paymentOpen: false
-    })),
+    }),
   selectTicketType: (ticketTypeId) =>
-    set(() => ({
+    set({
       selectedTicketTypeId: ticketTypeId,
-      selectedSeats: ["A1", "A2"],
+      selectedSeats: [],
       paymentOpen: false
-    })),
+    }),
   toggleSeat: (seatCode) =>
     set((state) => {
       const isAlreadySelected = state.selectedSeats.includes(seatCode);
