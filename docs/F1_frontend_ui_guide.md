@@ -1,57 +1,46 @@
-# F1 Frontend UI Guide
+# F1 Frontend UI Guide - Tích Hợp Toàn Diện API Backend
 
-## Mô tả chức năng & kiến trúc
+## 1. Mô tả chức năng & kiến trúc
 
-Frontend đầu tiên của TransitHub được dựng trong `frontend/` bằng React + Vite + TypeScript, TailwindCSS, TanStack Query và Zustand. Giao diện tập trung vào luồng người dùng chính sau milestone ingestion:
+Frontend của TransitHub được xây dựng trong `frontend/` bằng **React 18 + Vite + TypeScript**, **TailwindCSS**, **TanStack Query** và **Zustand**. 
 
-- Tìm tuyến xe theo điểm đi, điểm đến, ngày đi và số ghế.
-- Lọc kết quả theo nhà xe, dòng xe và mức giá tối đa.
-- So sánh chuyến xe theo giá, thời gian, điểm đón, rating và trạng thái dữ liệu.
-- Xem seat map nháp với trạng thái ghế `available`, `selected`, `held`, `booked`.
-- Xem panel checkout sandbox để chuẩn bị cho milestone booking/payment.
-- Tab demo `So sánh & xếp hạng`, `Vé của tôi`, `Trợ lý AI` để thể hiện các milestone tiếp theo trong cùng ngôn ngữ giao diện.
-- Mock booking flow: chọn chuyến, chọn loại vé, seat map bên phải đổi theo mockdata, chọn ghế và mở popup thanh toán sandbox.
-- Kết quả tìm kiếm có phân trang client-side, mặc định 8 chuyến/trang để danh sách không kéo dài quá màn hình.
+Toàn bộ luồng người dùng đã được kết nối trực tiếp với hệ thống Backend APIs:
+1. **Tìm kiếm & Bộ lọc Chuyến xe:** Tự động nạp dữ liệu địa điểm (`/api/v1/locations`), nhà xe (`/api/v1/operators`) và danh sách chuyến (`/api/v1/trips`).
+2. **Sơ đồ Ghế Thời Gian Thực (`Real-time Seat Map`):** Gọi `GET /api/v1/seats/map/{tripId}` tự động đồng bộ theo chu kỳ 10s, hiển thị sơ đồ 2 tầng hoặc 1 sàn phù hợp với loại xe (Limousine/Giường nằm/Ghế ngồi).
+3. **Giữ chỗ & Đặt vé (`Seat Hold & Booking Core`):**
+   - Bấm giữ ghế gọi `POST /api/v1/seats/hold` (Optimistic Locking `@Version`).
+   - Tạo đơn đặt vé chính thức `POST /api/v1/bookings` nhận `bookingCode`.
+4. **Cổng thanh toán Sandbox Đa kênh (`Payment Sandbox & Webhook`):**
+   - Hỗ trợ chọn kênh **VNPay**, **MoMo**, **Stripe**.
+   - Khởi tạo giao dịch qua `POST /api/v1/payments/initiate`.
+   - Giả lập Webhook/IPN tức thì qua `POST /api/v1/payments/webhook` với cơ chế **Idempotency**.
+5. **Tra cứu Vé & Xem Vé Điện Tử HTML (`E-Ticket & Notifications`):**
+   - Tab "Vé của tôi" cho phép tra cứu mã vé qua `GET /api/v1/bookings/{bookingCode}`.
+   - Nút **"Xem Vé Điện Tử HTML"** mở giao diện vé HTML responsive trực tiếp từ endpoint `GET /api/v1/notifications/email/preview/{bookingCode}`.
+   - Nút **"Gửi lại vé qua Email"** gọi `POST /api/v1/notifications/email/resend/{bookingCode}`.
 
-Khi backend chưa chạy hoặc API chưa trả dữ liệu, app tự dùng dữ liệu mẫu cục bộ trong `src/data/fallback.ts` để UI vẫn hiển thị được.
+---
 
-## Ngôn ngữ thiết kế
+## 2. Danh Sách Endpoint Đã Được Kết Nối
 
-Giao diện bám mẫu `transithub_design.html` do user cung cấp:
-
-- Header tối, tab điều hướng dạng mono number.
-- Hero tuyến xe với card giờ đi/giờ đến.
-- Search panel nền giấy, pill filters và dải giá theo ngày.
-- Ticket result card có đường xé, badge `Fresh`, `Recommended`, tiện ích chuyến và trust strip.
-- Sidebar seat map sticky, receipt checkout, boarding pass và AI chat panel.
-
-## API / Endpoint
-
-Frontend hiện gọi các endpoint backend đã có:
-
-| Method | Endpoint | Mục đích |
-| --- | --- | --- |
-| `GET` | `/api/v1/locations` | Lấy danh sách địa điểm cho form tìm kiếm |
-| `GET` | `/api/v1/operators` | Lấy danh sách nhà xe cho bộ lọc |
+| Method | Endpoint | Mục đích trên Frontend |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/locations` | Nạp danh sách điểm đi / điểm đến |
+| `GET` | `/api/v1/operators` | Nạp danh sách nhà xe đối tác |
 | `GET` | `/api/v1/trips` | Lấy danh sách chuyến xe canonical |
+| `GET` | `/api/v1/search/trips` | Tìm kiếm & lọc đa tiêu chí |
+| `GET` | `/api/v1/seats/map/{tripId}` | Sơ đồ ghế thời gian thực |
+| `POST` | `/api/v1/seats/hold` | Giữ ghế trong 10 phút |
+| `POST` | `/api/v1/bookings` | Tạo đơn đặt vé |
+| `GET` | `/api/v1/bookings/{bookingCode}` | Tra cứu chi tiết vé theo mã |
+| `POST` | `/api/v1/payments/initiate` | Khởi tạo thanh toán Sandbox |
+| `POST` | `/api/v1/payments/webhook` | Giả lập Webhook callback |
+| `GET` | `/api/v1/notifications/email/preview/{bookingCode}` | Mở vé điện tử HTML E-Ticket |
+| `POST` | `/api/v1/notifications/email/resend/{bookingCode}` | Gửi lại email xác nhận vé |
 
-Biến môi trường tùy chọn:
+---
 
-```bash
-VITE_API_BASE_URL=http://localhost:8080
-```
-
-Khi chạy Vite local, `/api` được proxy về `http://localhost:8080` trong `vite.config.ts`.
-
-## Curl kiểm thử API
-
-```bash
-curl -s http://localhost:8080/api/v1/locations
-curl -s http://localhost:8080/api/v1/operators
-curl -s http://localhost:8080/api/v1/trips
-```
-
-## Chạy frontend
+## 3. Khởi Chạy & Kiểm Thử Frontend
 
 ```bash
 cd frontend
@@ -59,18 +48,5 @@ npm install
 npm run dev
 ```
 
-Mở `http://localhost:5173`.
-
-## Kiểm thử & maintenance
-
-```bash
-cd frontend
-npm run build
-```
-
-Ghi chú:
-
-- Client-side filtering đang bám dữ liệu từ `GET /api/v1/trips` vì Search API milestone C chưa có.
-- Seat map và checkout hiện là UI preview, chưa gọi API giữ ghế/thanh toán.
-- Loại vé, trạng thái ghế và popup thanh toán đang dùng mockdata FE trong `src/data/ticketTypes.ts`.
-- Khi backend bổ sung `/api/v1/trips/search`, `/api/v1/trips/{id}/seats`, `/api/v1/seats/hold`, nên chuyển logic lọc/seat state sang API thật.
+Truy cập: `http://localhost:5173`.
+Toàn bộ request `/api` tự động được proxy sang `http://localhost:8080` (Backend Spring Boot).

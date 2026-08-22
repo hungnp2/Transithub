@@ -23,8 +23,13 @@ export function SeatMapPreview({ trip }: SeatMapPreviewProps) {
     refetchInterval: 10_000 // Auto refresh seat map every 10s
   });
 
-  // Ticking countdown timer effect
+  // Ticking countdown timer effect - ONLY runs when user has selected at least 1 seat
   useEffect(() => {
+    if (selectedSeats.length === 0) {
+      setSecondsLeft(600);
+      return;
+    }
+
     const timer = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -35,7 +40,7 @@ export function SeatMapPreview({ trip }: SeatMapPreviewProps) {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [selectedSeats.length]);
 
   // Format seconds to MM:SS
   const formatTimer = (totalSeconds: number) => {
@@ -43,6 +48,7 @@ export function SeatMapPreview({ trip }: SeatMapPreviewProps) {
     const secs = totalSeconds % 60;
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   };
+
 
   const totalSeats = trip?.totalSeats ?? 34;
   const halfSeats = Math.ceil(totalSeats / 2);
@@ -71,37 +77,55 @@ export function SeatMapPreview({ trip }: SeatMapPreviewProps) {
         }
       });
 
-  // Separate seats into Floor A (Tầng dưới) and Floor B (Tầng trên) for 2-story buses
-  const floorA = rawSeats.filter((s) => s.seatCode.startsWith("A"));
-  const floorB = rawSeats.filter((s) => s.seatCode.startsWith("B"));
+  // Natural numeric sorting for seats: A1, A2, A3, ..., A10, A11, A12 (not A1, A10, A11, A2)
+  const sortedSeats = [...rawSeats].sort((a, b) =>
+    a.seatCode.localeCompare(b.seatCode, undefined, { numeric: true, sensitivity: "base" })
+  );
 
-  const basePrice = trip ? Number(trip.basePrice) : 300000;
+  if (!trip) {
+    return (
+      <aside className="side-card" style={{ padding: "2.5rem 1.5rem", textAlign: "center", color: "var(--text-muted)" }}>
+        <BusFront size={36} style={{ margin: "0 auto 12px", opacity: 0.5, display: "block" }} />
+        <h3 style={{ fontSize: "1.05rem", color: "var(--ink)", marginBottom: "6px", fontWeight: "600" }}>Chưa chọn chuyến xe</h3>
+        <p style={{ fontSize: "0.85rem", margin: 0 }}>Vui lòng chọn một chuyến xe có sẵn trong cơ sở dữ liệu để xem sơ đồ ghế.</p>
+      </aside>
+    );
+  }
+
+  const basePrice = Number(trip.basePrice || 300000);
   const unitPrice = basePrice;
+
+  // Separate seats into Floor A (Tầng dưới) and Floor B (Tầng trên) for 2-story buses
+  const floorA = sortedSeats.filter((s) => s.seatCode.startsWith("A"));
+  const floorB = sortedSeats.filter((s) => s.seatCode.startsWith("B"));
 
   return (
     <aside className="side-card">
       <div className="side-head">
         <span>Sơ đồ ghế {totalSeats} chỗ</span>
-        <strong style={{ color: secondsLeft < 120 ? "#EF4444" : "inherit" }}>
+        <strong style={{ color: selectedSeats.length === 0 ? "var(--text-muted)" : secondsLeft < 120 ? "#EF4444" : "#10B981" }}>
           <TimerReset size={16} />
-          {formatTimer(secondsLeft)}
+          {selectedSeats.length === 0 ? "10:00" : formatTimer(secondsLeft)}
         </strong>
       </div>
 
+
       <div style={{ marginBottom: "1rem" }}>
         <h2 style={{ fontSize: "1.2rem", fontWeight: "600", marginBottom: "0.25rem" }}>
-          {trip?.operatorName ?? "Chọn chuyến xe"}
+          {trip.operatorName ?? "Chọn chuyến xe"}
         </h2>
         <div style={{ fontSize: "0.85rem", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <BusFront size={14} />
-          <span>{trip?.vehicleTypeName ?? "Xe Limousine VIP"} ({totalSeats} chỗ)</span>
+          <span>{trip.vehicleTypeName ?? "Xe Limousine VIP"} ({totalSeats} chỗ)</span>
           <span>•</span>
           <strong>{formatCurrency(unitPrice)}/ghế</strong>
         </div>
       </div>
 
       <div className="seat-map-title">
-        <span>{selectedSeats.length} ghế đang chọn ({selectedSeats.join(", ") || "Chưa chọn"})</span>
+        <span>
+          {selectedSeats.length}/3 ghế đang chọn ({selectedSeats.join(", ") || "Chưa chọn"})
+        </span>
         <button
           onClick={() => seatMapQuery.refetch()}
           style={{ background: "none", border: "none", color: "var(--accent)", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.8rem" }}
@@ -111,6 +135,12 @@ export function SeatMapPreview({ trip }: SeatMapPreviewProps) {
           Làm mới
         </button>
       </div>
+
+      {selectedSeats.length >= 3 && (
+        <div style={{ fontSize: "11.5px", color: "#b45309", background: "#fef3c7", padding: "4px 8px", borderRadius: "6px", marginBottom: "10px", textAlign: "center" }}>
+          ⚠️ Đã đạt tối đa 3 ghế cho mỗi lần giữ chỗ
+        </div>
+      )}
 
       {isTwoStoryBus && floorB.length > 0 ? (
         <>
@@ -138,10 +168,10 @@ export function SeatMapPreview({ trip }: SeatMapPreviewProps) {
         /* Xe 1 Tầng (Xe Ghế Ngồi) */
         <div style={{ marginBottom: "1rem" }}>
           <div style={{ fontSize: "0.8rem", fontWeight: "600", color: "var(--accent)", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
-            <Layers size={13} /> SÀN XE (XE GHẾ NGỒI) - {rawSeats.length} GHẾ
+            <Layers size={13} /> SÀN XE (XE GHẾ NGỒI) - {sortedSeats.length} GHẾ
           </div>
           <div className="seat-grid">
-            {rawSeats.map((seat) => renderSeatButton(seat, selectedSeats, toggleSeat))}
+            {sortedSeats.map((seat) => renderSeatButton(seat, selectedSeats, toggleSeat))}
           </div>
         </div>
       )}
@@ -161,20 +191,36 @@ function renderSeatButton(
   selectedSeats: string[],
   toggleSeat: (code: string) => void
 ) {
-  const isSelected = selectedSeats.includes(seat.seatCode);
   const isOccupied = seat.status === "BOOKED" || seat.status === "HELD";
+  const isSelected = !isOccupied && selectedSeats.includes(seat.seatCode);
+  const isMaxReached = selectedSeats.length >= 3 && !isSelected;
+
   let stateClass = "avail";
-  if (seat.status === "BOOKED") stateClass = "booked";
-  else if (seat.status === "HELD") stateClass = "held";
-  if (isSelected) stateClass = "selected";
+  if (seat.status === "BOOKED") {
+    stateClass = "booked";
+  } else if (seat.status === "HELD") {
+    stateClass = "held";
+  } else if (isSelected) {
+    stateClass = "selected";
+  }
 
   return (
     <button
       key={seat.seatCode}
       className={`seat ${stateClass}`}
       aria-label={`Ghế ${seat.seatCode}`}
-      title={`Ghế ${seat.seatCode} (${seat.status})`}
-      disabled={isOccupied}
+      title={
+        seat.status === "BOOKED"
+          ? `Ghế ${seat.seatCode} (Đã đặt)`
+          : seat.status === "HELD"
+          ? `Ghế ${seat.seatCode} (Đang giữ)`
+          : isSelected
+          ? `Ghế ${seat.seatCode} (Bạn đang chọn)`
+          : isMaxReached
+          ? `Ghế ${seat.seatCode} (Tối đa 3 ghế/lần đặt)`
+          : `Ghế ${seat.seatCode} (Còn trống)`
+      }
+      disabled={isOccupied || isMaxReached}
       onClick={() => toggleSeat(seat.seatCode)}
     >
       {seat.seatCode}

@@ -12,6 +12,7 @@ type SearchFields = {
   selectedTicketTypeId: string;
   selectedSeats: string[];
   paymentOpen: boolean;
+  latestBookingCode: string | null;
 };
 
 type SearchState = SearchFields & {
@@ -24,7 +25,9 @@ type SearchState = SearchFields & {
   toggleSeat: (seatCode: string) => void;
   openPayment: () => void;
   closePayment: () => void;
+  setLatestBookingCode: (code: string) => void;
 };
+
 
 const tomorrow = new Date();
 tomorrow.setDate(tomorrow.getDate() + 1);
@@ -41,6 +44,7 @@ export const useSearchStore = create<SearchState>((set) => ({
   selectedTicketTypeId: "standard",
   selectedSeats: [], // NO seats auto-selected by default! User must click to pick seats.
   paymentOpen: false,
+  latestBookingCode: null,
   setField: (field, value) => set({ [field]: value } as Partial<SearchFields>),
   selectTrip: (tripId) =>
     set({
@@ -57,12 +61,16 @@ export const useSearchStore = create<SearchState>((set) => ({
   toggleSeat: (seatCode) =>
     set((state) => {
       const isAlreadySelected = state.selectedSeats.includes(seatCode);
-      const selectedSeats = isAlreadySelected
-        ? state.selectedSeats.filter((seat) => seat !== seatCode)
-        : [...state.selectedSeats, seatCode];
-
-      return { selectedSeats };
+      if (isAlreadySelected) {
+        return { selectedSeats: state.selectedSeats.filter((seat) => seat !== seatCode) };
+      }
+      if (state.selectedSeats.length >= 3) {
+        return state; // Limit max 3 seats
+      }
+      return { selectedSeats: [...state.selectedSeats, seatCode] };
     }),
   openPayment: () => set({ paymentOpen: true }),
-  closePayment: () => set({ paymentOpen: false })
+  closePayment: () => set({ paymentOpen: false }),
+  setLatestBookingCode: (code) => set({ latestBookingCode: code })
 }));
+

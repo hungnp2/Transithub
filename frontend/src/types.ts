@@ -145,3 +145,39 @@ export type TicketType = {
   heldSeats: string[];
   bookedSeats: string[];
 };
+
+export type CreatePaymentRequest = {
+  bookingCode: string;
+  provider: "VNPAY" | "MOMO" | "STRIPE" | string;
+  returnUrl?: string;
+};
+
+export type PaymentResponse = {
+  id: number;
+  bookingCode: string;
+  provider: string;
+  providerTxnId: string | null;
+  idempotencyKey: string;
+  amount: number;
+  status: "INITIATED" | "SUCCESS" | "FAILED" | string;
+  paymentUrl?: string;
+  createdAt: string;
+};
+
+export type PaymentWebhookRequest = {
+  provider: string;
+  providerTxnId: string;
+  idempotencyKey: string;
+  bookingCode: string;
+  amount: number;
+  status: "SUCCESS" | "FAILED" | string;
+  signature?: string;
+};
+
+export type PaymentWebhookResponse = {
+  success: boolean;
+  message: string;
+  bookingStatus: string;
+  paymentStatus: string;
+  bookingCode: string;
+};

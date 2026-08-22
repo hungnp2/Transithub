@@ -17,11 +17,21 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
   if (!response.ok) {
     const errorText = await response.text().catch(() => "");
-    throw new Error(`Request failed (${response.status}): ${errorText}`);
+    let cleanMessage = errorText;
+    try {
+      const parsed = JSON.parse(errorText);
+      if (parsed && parsed.message) {
+        cleanMessage = parsed.message;
+      }
+    } catch {
+      // Not JSON, keep errorText
+    }
+    throw new Error(cleanMessage || `Yêu cầu thất bại (${response.status})`);
   }
 
   return response.json() as Promise<T>;
 }
+
 
 export function getLocations() {
   return request<LocationResponse[]>("/api/v1/locations");
@@ -31,8 +41,12 @@ export function getOperators() {
   return request<TransportOperator[]>("/api/v1/operators");
 }
 
-export function getTrips() {
-  return request<TripResponse[]>("/api/v1/trips");
+export function getTrips(origin?: string, destination?: string) {
+  const params = new URLSearchParams();
+  if (origin) params.set("origin", origin);
+  if (destination) params.set("destination", destination);
+  const qs = params.toString();
+  return request<TripResponse[]>(`/api/v1/trips${qs ? `?${qs}` : ""}`);
 }
 
 export function searchTrips(params: {
@@ -86,4 +100,39 @@ export function createBooking(data: CreateBookingRequest) {
 
 export function getBookingByCode(bookingCode: string) {
   return request<BookingResponse>(`/api/v1/bookings/${encodeURIComponent(bookingCode)}`);
+}
+
+export function initiatePayment(data: {
+  bookingCode: string;
+  provider: string;
+  returnUrl?: string;
+}) {
+  return request<import("../types").PaymentResponse>("/api/v1/payments/initiate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+}
+
+export function triggerPaymentWebhook(data: import("../types").PaymentWebhookRequest) {
+  return request<import("../types").PaymentWebhookResponse>("/api/v1/payments/webhook", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+}
+
+export function getPaymentsByBookingCode(bookingCode: string) {
+  return request<import("../types").PaymentResponse[]>(`/api/v1/payments/booking/${encodeURIComponent(bookingCode)}`);
+}
+
+export function resendConfirmationEmail(bookingCode: string) {
+  return request<{ success: boolean; message: string; bookingCode: string }>(
+    `/api/v1/notifications/email/resend/${encodeURIComponent(bookingCode)}`,
+    { method: "POST" }
+  );
+}
+
+export function getTicketPreviewUrl(bookingCode: string) {
+  return `/api/v1/notifications/email/preview/${encodeURIComponent(bookingCode)}`;
 }

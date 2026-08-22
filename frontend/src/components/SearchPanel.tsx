@@ -98,7 +98,7 @@ export function SearchPanel({ locations, operators, trips }: SearchPanelProps) {
             <button
               aria-label="Tăng số ghế"
               title="Tăng số ghế"
-              onClick={() => setField("seatCount", Math.min(6, seatCount + 1))}
+              onClick={() => setField("seatCount", Math.min(3, seatCount + 1))}
             >
               +
             </button>

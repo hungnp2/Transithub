@@ -6,6 +6,7 @@ import { TripCard } from "./components/TripCard";
 import { SeatMapPreview } from "./components/SeatMapPreview";
 import { CheckoutPanel } from "./components/CheckoutPanel";
 import { PaymentModal } from "./components/PaymentModal";
+import { TicketLookupPanel } from "./components/TicketLookupPanel";
 import { getLocations, getOperators, getTrips } from "./lib/api";
 import { fallbackLocations, fallbackOperators, fallbackTrips } from "./data/fallback";
 import { useSearchStore } from "./store/searchStore";
@@ -14,38 +15,58 @@ import type { TripResponse } from "./types";
 import { getTicketUnitPrice } from "./data/ticketTypes";
 
 type ActiveTab = "search" | "compare" | "tickets" | "ai";
+type SortBy = "recommended" | "price_asc" | "departure_asc";
 const PAGE_SIZE = 8;
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("search");
   const [resultsPage, setResultsPage] = useState(1);
+  const [sortBy, setSortBy] = useState<SortBy>("recommended");
   const [now, setNow] = useState(() => new Date());
   const search = useSearchStore();
   const locationsQuery = useQuery({ queryKey: ["locations"], queryFn: getLocations });
   const operatorsQuery = useQuery({ queryKey: ["operators"], queryFn: getOperators });
-  const tripsQuery = useQuery({ queryKey: ["trips"], queryFn: getTrips });
+  const tripsQuery = useQuery({
+    queryKey: ["trips", search.origin, search.destination],
+    queryFn: () => getTrips(search.origin, search.destination)
+  });
 
   const locations = locationsQuery.data?.length ? locationsQuery.data : fallbackLocations;
   const operators = operatorsQuery.data?.length ? operatorsQuery.data : fallbackOperators;
-  const trips = tripsQuery.data?.length ? tripsQuery.data : fallbackTrips;
+  const trips = tripsQuery.data ?? [];
   const usingFallback = locationsQuery.isError || operatorsQuery.isError || tripsQuery.isError;
 
   const filteredTrips = useMemo(() => {
-    return trips
-      .filter((trip) => trip.originLocationCode === search.origin)
-      .filter((trip) => trip.destinationLocationCode === search.destination)
+    const list = trips;
+    const matched = list
+      .filter((trip) => !search.origin || trip.originLocationCode === search.origin)
+      .filter((trip) => !search.destination || trip.destinationLocationCode === search.destination)
       .filter((trip) => search.operator === "all" || trip.operatorCode === search.operator)
       .filter((trip) => search.vehicleType === "all" || trip.vehicleTypeCode === search.vehicleType)
-      .filter((trip) => Number(trip.basePrice) <= search.maxPrice)
-      .sort((a, b) => Number(a.basePrice) - Number(b.basePrice));
-  }, [search.destination, search.maxPrice, search.operator, search.origin, search.vehicleType, trips]);
+      .filter((trip) => Number(trip.basePrice) <= search.maxPrice);
+
+    return [...matched].sort((a, b) => {
+      if (sortBy === "price_asc") {
+        return Number(a.basePrice) - Number(b.basePrice);
+      }
+      if (sortBy === "departure_asc") {
+        const timeA = new Date(a.departureTime).getTime();
+        const timeB = new Date(b.departureTime).getTime();
+        return timeA - timeB;
+      }
+      // "recommended": ưu tiên nhà xe đánh giá cao và giá tốt
+      const ratingA = operators.find((o) => o.operatorCode === a.operatorCode)?.rating ?? 4.5;
+      const ratingB = operators.find((o) => o.operatorCode === b.operatorCode)?.rating ?? 4.5;
+      return Number(ratingB) - Number(ratingA) || Number(a.basePrice) - Number(b.basePrice);
+    });
+  }, [trips, search.destination, search.maxPrice, search.operator, search.origin, search.vehicleType, sortBy, operators]);
 
   const selectedTrip = useMemo(() => {
     if (search.selectedTripId) {
       const found = trips.find((t) => (t.tripId && t.tripId === search.selectedTripId) || String(t.id) === search.selectedTripId);
       if (found) return found;
     }
-    return filteredTrips[0] ?? trips[0];
+    return filteredTrips[0] ?? undefined;
   }, [trips, filteredTrips, search.selectedTripId]);
   const selectedUnitPrice = getTicketUnitPrice(selectedTrip?.basePrice, search.selectedTicketTypeId);
   const selectedTotal = selectedUnitPrice * search.selectedSeats.length;
@@ -198,9 +219,24 @@ export default function App() {
                   )}
                 </div>
                 <div className="sort-tabs" aria-label="Sắp xếp">
-                  <button className="active">Đề xuất</button>
-                  <button>Giá thấp nhất</button>
-                  <button>Sớm nhất</button>
+                  <button
+                    className={sortBy === "recommended" ? "active" : ""}
+                    onClick={() => setSortBy("recommended")}
+                  >
+                    Đề xuất
+                  </button>
+                  <button
+                    className={sortBy === "price_asc" ? "active" : ""}
+                    onClick={() => setSortBy("price_asc")}
+                  >
+                    Giá thấp nhất
+                  </button>
+                  <button
+                    className={sortBy === "departure_asc" ? "active" : ""}
+                    onClick={() => setSortBy("departure_asc")}
+                  >
+                    Sớm nhất
+                  </button>
                 </div>
               </div>
 
@@ -240,7 +276,7 @@ export default function App() {
         )}
 
         {activeTab === "compare" && <ComparePanel trips={filteredTrips} />}
-        {activeTab === "tickets" && <TicketPanel trip={selectedTrip} total={selectedTotal} />}
+        {activeTab === "tickets" && <TicketLookupPanel trip={selectedTrip} total={selectedTotal} />}
         {activeTab === "ai" && <AssistantPanel />}
 
         {selectedTrip && (
@@ -253,11 +289,14 @@ export default function App() {
           </div>
         )}
 
-        <PaymentModal trip={selectedTrip} />
+        <PaymentModal trip={selectedTrip} onViewTickets={() => setActiveTab("tickets")} />
       </section>
     </main>
   );
 }
+
+
+
 
 function getHeroTone(hour: number) {
   if (hour >= 6 && hour < 12) {
@@ -355,41 +394,11 @@ function ComparePanel({ trips }: { trips: TripResponse[] }) {
   );
 }
 
-function TicketPanel({ trip, total }: { trip: TripResponse | undefined; total: number }) {
-  return (
-    <section className="panel-section">
-      <span className="section-label">Milestone D2 · Booking confirmation</span>
-      <h2 className="section-heading">Vé của bạn</h2>
-      <article className="boarding-pass">
-        <div className="bp-left">
-          <span className="bp-status">Đã thanh toán</span>
-          <h3>{trip?.originLocationName ?? "TP. Hồ Chí Minh"} → {trip?.destinationLocationName ?? "Đà Lạt"}</h3>
-          <div className="bp-grid">
-            <div><span>Nhà xe</span><strong>{trip?.operatorName ?? "TransitHub"}</strong></div>
-            <div><span>Khởi hành</span><strong>{formatTime(trip?.departureTime)}</strong></div>
-            <div><span>Ghế</span><strong>A02, A03</strong></div>
-            <div><span>Điểm đón</span><strong>{trip?.stopPoints[0]?.stopName ?? "Bến xe trung tâm"}</strong></div>
-            <div><span>Điểm trả</span><strong>{trip?.destinationLocationName ?? "Đà Lạt"}</strong></div>
-            <div><span>Tổng tiền</span><strong>{formatCurrency(total || Number(trip?.basePrice ?? 0) * 2)}</strong></div>
-          </div>
-          <div className="bp-pax">
-            <span>Nguyễn Minh Anh</span>
-            <span>Trần Khánh Vy</span>
-          </div>
-        </div>
-        <div className="bp-right">
-          <TicketCheck size={30} />
-          <div className="qr" />
-          <strong>TH-8842-KX01</strong>
-        </div>
-      </article>
-    </section>
-  );
-}
-
 function AssistantPanel() {
   return (
     <section className="panel-section">
+
+
       <span className="section-label">Milestone H1 · Spring AI tool calling</span>
       <h2 className="section-heading">Trợ lý du lịch AI</h2>
       <div className="ai-wrap">

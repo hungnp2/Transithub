@@ -7,12 +7,20 @@ import com.transithub.booking.entity.BookingSeat;
 import com.transithub.booking.entity.BookingSeatId;
 import com.transithub.booking.repository.BookingRepository;
 import com.transithub.common.exception.ResourceNotFoundException;
+import com.transithub.location.entity.Location;
+import com.transithub.location.repository.LocationRepository;
+import com.transithub.operator.entity.TransportOperator;
+import com.transithub.operator.repository.TransportOperatorRepository;
+import com.transithub.route.entity.Route;
+import com.transithub.route.repository.RouteRepository;
 import com.transithub.seat.entity.Seat;
 import com.transithub.seat.entity.SeatHold;
 import com.transithub.seat.repository.SeatHoldRepository;
 import com.transithub.seat.repository.SeatRepository;
 import com.transithub.trip.entity.Trip;
+import com.transithub.trip.entity.VehicleType;
 import com.transithub.trip.repository.TripRepository;
+import com.transithub.trip.repository.VehicleTypeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,15 +40,27 @@ public class BookingService {
     private final SeatRepository seatRepository;
     private final SeatHoldRepository seatHoldRepository;
     private final BookingRepository bookingRepository;
+    private final RouteRepository routeRepository;
+    private final LocationRepository locationRepository;
+    private final TransportOperatorRepository operatorRepository;
+    private final VehicleTypeRepository vehicleTypeRepository;
 
     public BookingService(TripRepository tripRepository,
                           SeatRepository seatRepository,
                           SeatHoldRepository seatHoldRepository,
-                          BookingRepository bookingRepository) {
+                          BookingRepository bookingRepository,
+                          RouteRepository routeRepository,
+                          LocationRepository locationRepository,
+                          TransportOperatorRepository operatorRepository,
+                          VehicleTypeRepository vehicleTypeRepository) {
         this.tripRepository = tripRepository;
         this.seatRepository = seatRepository;
         this.seatHoldRepository = seatHoldRepository;
         this.bookingRepository = bookingRepository;
+        this.routeRepository = routeRepository;
+        this.locationRepository = locationRepository;
+        this.operatorRepository = operatorRepository;
+        this.vehicleTypeRepository = vehicleTypeRepository;
     }
 
     public BookingResponseDto createBooking(CreateBookingRequestDto request) {
@@ -148,15 +168,22 @@ public class BookingService {
     }
 
     private Trip findTripByTripIdOrId(String tripIdInput) {
+        if (tripIdInput == null || tripIdInput.isBlank()) {
+            throw new ResourceNotFoundException("Mã chuyến xe không được để trống!");
+        }
+
         var byTripId = tripRepository.findByTripId(tripIdInput);
         if (byTripId.isPresent()) return byTripId.get();
 
         try {
             Long id = Long.parseLong(tripIdInput);
-            return tripRepository.findById(id)
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy chuyến xe với ID: " + tripIdInput));
-        } catch (NumberFormatException e) {
-            throw new ResourceNotFoundException("Không tìm thấy chuyến xe với tripId: " + tripIdInput);
-        }
+            var byId = tripRepository.findById(id);
+            if (byId.isPresent()) return byId.get();
+        } catch (NumberFormatException ignored) {}
+
+        var byCanonical = tripRepository.findByCanonicalTripKey(tripIdInput);
+        if (byCanonical.isPresent()) return byCanonical.get();
+
+        throw new ResourceNotFoundException("Không tìm thấy chuyến xe với mã: " + tripIdInput + " trong cơ sở dữ liệu!");
     }
 }

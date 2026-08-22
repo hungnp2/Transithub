@@ -1,5 +1,6 @@
 /Users/mac/2026/Dự án/backend/src/test/java/com/transithub/search/SearchTripServiceTest.java
 /Users/mac/2026/Dự án/backend/src/test/java/com/transithub/TransithubApplicationTests.java
+/Users/mac/2026/Dự án/backend/src/test/java/com/transithub/payment/PaymentServiceTest.java
 /Users/mac/2026/Dự án/backend/src/test/java/com/transithub/location/repository/LocationRepositoryTest.java
 /Users/mac/2026/Dự án/backend/src/test/java/com/transithub/ingestion/IngestionPipelineTest.java
 /Users/mac/2026/Dự án/backend/src/test/java/com/transithub/seat/SeatAndBookingTest.java
